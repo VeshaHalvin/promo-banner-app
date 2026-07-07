@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Product } from '../db/types';
+import type { Product, StoredTemplate, PageShape } from '../db/types';
 import { useBuilder } from '../builder/builderStore';
 import { BannerCanvas } from '../builder/BannerCanvas';
 import { getBanner } from '../repositories/bannerRepository';
 import { listProducts } from '../repositories/productRepository';
 import { getTemplateDef } from '../templates/registry';
+import { getImportedTemplate } from '../repositories/templateRepository';
 import { ExportDialog } from './ExportDialog';
 
 export function BuilderScreen({ bannerId }: { bannerId: string | null }) {
   const { banner, setBanner, addProductToNextSlot, setHeaderText, setTheme, setItemPromo, removeItem, persist } = useBuilder();
   const [products, setProducts] = useState<Product[]>([]);
+  // undefined = still loading an imported template; null = not an imported template (or not found)
+  const [imported, setImported] = useState<StoredTemplate | null | undefined>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -17,11 +20,23 @@ export function BuilderScreen({ bannerId }: { bannerId: string | null }) {
     if (bannerId) getBanner(bannerId).then((b) => b && setBanner(b));
   }, [bannerId, setBanner]);
 
-  const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const def = banner ? getTemplateDef(banner.templateId) : undefined;
-  const slotCount = def ? def.grid.rows * def.grid.cols : 0;
 
-  if (!banner || !def) return <div className="text-sm text-gray-500">Open or create a banner from the Banners tab.</div>;
+  useEffect(() => {
+    if (!banner || def) { setImported(null); return; }
+    setImported(undefined);
+    getImportedTemplate(banner.templateId).then((t) => setImported(t ?? null));
+  }, [banner?.templateId, def, banner]);
+
+  const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+
+  const grid = def?.grid ?? (imported ? imported.grid : undefined);
+  const slotCount = grid ? grid.rows * grid.cols : 0;
+  const pageShape: PageShape = def?.pageShape ?? imported?.pageShape ?? 'flyer-a4';
+
+  if (!banner) return <div className="text-sm text-gray-500">Open or create a banner from the Banners tab.</div>;
+  if (!def && imported === undefined) return <div className="text-sm text-gray-500">Loading template…</div>;
+  if (!def && !imported) return <div className="text-sm text-gray-500">This banner's template is missing.</div>;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
@@ -29,7 +44,7 @@ export function BuilderScreen({ bannerId }: { bannerId: string | null }) {
         <BannerCanvas ref={canvasRef} banner={banner} products={productMap} />
         <div className="mt-3 flex items-center gap-3">
           <button className="rounded bg-red-600 px-4 py-2 text-white" onClick={persist}>Save</button>
-          <ExportDialog getNode={() => canvasRef.current} shape={def.pageShape} />
+          <ExportDialog getNode={() => canvasRef.current} shape={pageShape} />
         </div>
       </div>
 
