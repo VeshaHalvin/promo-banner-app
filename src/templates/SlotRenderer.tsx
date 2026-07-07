@@ -1,13 +1,10 @@
-import { useMemo } from 'react';
 import type { SlotData } from './types';
 import type { Theme } from '../db/types';
 import { formatPrice } from '../lib/money';
+import { useObjectUrl } from '../lib/useObjectUrl';
 
 export function SlotRenderer({ slot, theme }: { slot: SlotData | null; theme: Theme }) {
-  const imageUrl = useMemo(
-    () => (slot?.product.imageBlob ? URL.createObjectURL(slot.product.imageBlob) : null),
-    [slot?.product.imageBlob],
-  );
+  const imageUrl = useObjectUrl(slot?.product.imageBlob);
 
   if (!slot) {
     return (

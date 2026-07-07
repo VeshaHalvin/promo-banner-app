@@ -6,8 +6,18 @@ import {
 import { exportBackup, importBackup } from '../repositories/backup';
 import { triggerDownload } from '../export/exportService';
 import { formatPrice } from '../lib/money';
+import { useObjectUrl } from '../lib/useObjectUrl';
 import { ProductForm, type ProductFormValues } from './ProductForm';
 import { CsvImportDialog } from './CsvImportDialog';
+
+function ProductThumb({ blob, name }: { blob: Blob | null; name: string }) {
+  const url = useObjectUrl(blob);
+  return (
+    <div className="mb-2 aspect-square rounded bg-gray-100">
+      {url && <img src={url} alt={name} className="h-full w-full rounded object-contain" />}
+    </div>
+  );
+}
 
 export function CatalogScreen() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -45,9 +55,7 @@ export function CatalogScreen() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {products.map((p) => (
           <div key={p.id} className="rounded border bg-white p-3">
-            <div className="mb-2 aspect-square rounded bg-gray-100">
-              {p.imageBlob && <img src={URL.createObjectURL(p.imageBlob)} alt={p.name} className="h-full w-full rounded object-contain" />}
-            </div>
+            <ProductThumb blob={p.imageBlob} name={p.name} />
             <div className="text-sm font-semibold">{p.name}</div>
             <div className="text-sm text-gray-600">{formatPrice(p.price)}{p.unit ? ` / ${p.unit}` : ''}</div>
             <div className="mt-2 flex gap-2">

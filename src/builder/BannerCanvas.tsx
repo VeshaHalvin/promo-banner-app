@@ -4,6 +4,7 @@ import { resolveItems } from '../templates/fillSlots';
 import { getTemplateDef } from '../templates/registry';
 import { getImportedTemplate } from '../repositories/templateRepository';
 import { BackgroundImageTemplate } from '../templates/BackgroundImage';
+import { useObjectUrl } from '../lib/useObjectUrl';
 
 const ASPECT: Record<PageShape, string> = {
   'flyer-a4': '210 / 297',
@@ -16,10 +17,7 @@ export const BannerCanvas = forwardRef<HTMLDivElement, { banner: Banner; product
     const def = getTemplateDef(banner.templateId);
     const [imported, setImported] = useState<StoredTemplate | null>(null);
     const slots = useMemo(() => resolveItems(banner.items, products), [banner.items, products]);
-    const logoUrl = useMemo(
-      () => (banner.theme.logoBlob ? URL.createObjectURL(banner.theme.logoBlob) : undefined),
-      [banner.theme.logoBlob],
-    );
+    const logoUrl = useObjectUrl(banner.theme.logoBlob);
 
     useEffect(() => {
       if (!def) getImportedTemplate(banner.templateId).then((t) => setImported(t ?? null));

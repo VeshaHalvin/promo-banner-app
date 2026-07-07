@@ -2,12 +2,13 @@ import { useMemo } from 'react';
 import type { StoredTemplate, Theme } from '../db/types';
 import type { SlotData } from './types';
 import { SlotRenderer } from './SlotRenderer';
+import { useObjectUrl } from '../lib/useObjectUrl';
 
 export function BackgroundImageTemplate({ template, theme, slots }: {
   template: StoredTemplate; theme: Theme; slots: SlotData[];
 }) {
-  const bgUrl = useMemo(() => URL.createObjectURL(template.backgroundBlob), [template.backgroundBlob]);
-  const bySlot = new Map(slots.map((s) => [s.slotIndex, s]));
+  const bgUrl = useObjectUrl(template.backgroundBlob);
+  const bySlot = useMemo(() => new Map(slots.map((s) => [s.slotIndex, s])), [slots]);
   const slotCount = template.grid.rows * template.grid.cols;
   const { x, y, w, h } = template.slotArea;
 

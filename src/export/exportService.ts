@@ -3,6 +3,10 @@ import { jsPDF } from 'jspdf';
 import type { PageShape } from '../db/types';
 
 export async function renderNodeToPng(node: HTMLElement, scale = 3): Promise<string> {
+  // Ensure every image has decoded so it doesn't capture blank (spec §8).
+  await Promise.all(
+    Array.from(node.querySelectorAll('img')).map((img) => img.decode().catch(() => undefined)),
+  );
   return domToPng(node, { scale, backgroundColor: '#ffffff' });
 }
 
