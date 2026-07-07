@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const domToPng = vi.fn(async () => 'data:image/png;base64,AAAA');
+const domToPng = vi.fn((..._a: unknown[]) => Promise.resolve('data:image/png;base64,AAAA'));
 vi.mock('modern-screenshot', () => ({ domToPng: (...a: unknown[]) => domToPng(...a) }));
 
 const addImage = vi.fn();
